@@ -16,7 +16,8 @@ require_once __DIR__ . '/../controller/GoiTapController.php';
 require_once __DIR__ . '/../utils/Formatter.php';
 require_once __DIR__ . '/_nav.php';
 
-TaiKhoanController::requireLogin();
+// Chỉ nhân viên mới có quyền đăng ký và gia hạn gói tập
+TaiKhoanController::requireRole('NHAN_VIEN');
 
 $dangKyController = new DangKyGoiTapController();
 $hoiVienController = new HoiVienController();

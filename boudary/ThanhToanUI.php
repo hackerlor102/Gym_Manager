@@ -15,7 +15,8 @@ require_once __DIR__ . '/../controller/HoaDonController.php';
 require_once __DIR__ . '/../utils/Formatter.php';
 require_once __DIR__ . '/_nav.php';
 
-TaiKhoanController::requireLogin();
+// Chỉ nhân viên mới có quyền thực hiện thanh toán hóa đơn
+TaiKhoanController::requireRole('NHAN_VIEN');
 
 $ttController = new ThanhToanController();
 $hdController = new HoaDonController();

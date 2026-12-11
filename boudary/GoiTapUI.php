@@ -14,34 +14,39 @@ require_once __DIR__ . '/../controller/GoiTapController.php';
 require_once __DIR__ . '/../utils/Formatter.php';
 require_once __DIR__ . '/_nav.php';
 
-TaiKhoanController::requireLogin();
+// Chỉ quản lý mới có quyền truy cập quản lý gói tập
+TaiKhoanController::requireRole('QUAN_LY');
 
 $controller = new GoiTapController();
 $action = $_POST['action'] ?? '';
-$isManager = (($_SESSION['user_role'] ?? '') === 'QUAN_LY');
 
-// Xử lý thêm mới hoặc cập nhật gói tập
+// Xử lý thêm mới, cập nhật hoặc xóa gói tập
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!$isManager) {
-        setFlash("Chỉ quản lý mới có quyền điều chỉnh danh mục gói tập!", "danger");
-    } else {
-        if ($action === 'them') {
-            try {
-                $controller->themGoiTap($_POST);
-                header("Location: " . url('boundary/GoiTapUI.php'));
-                exit;
-            } catch (Exception $e) {
-                setFlash($e->getMessage(), 'danger');
-            }
-        } elseif ($action === 'xoa') {
-            try {
-                $id = (int)($_POST['id'] ?? 0);
-                $controller->xoaGoiTap($id);
-                header("Location: " . url('boundary/GoiTapUI.php'));
-                exit;
-            } catch (Exception $e) {
-                setFlash($e->getMessage(), 'danger');
-            }
+    if ($action === 'them') {
+        try {
+            $controller->themGoiTap($_POST);
+            header("Location: " . url('boundary/GoiTapUI.php'));
+            exit;
+        } catch (Exception $e) {
+            setFlash($e->getMessage(), 'danger');
+        }
+    } elseif ($action === 'cap_nhat') {
+        try {
+            $id = (int)($_POST['id'] ?? 0);
+            $controller->capNhatGoiTap($id, $_POST);
+            header("Location: " . url('boundary/GoiTapUI.php'));
+            exit;
+        } catch (Exception $e) {
+            setFlash($e->getMessage(), 'danger');
+        }
+    } elseif ($action === 'xoa') {
+        try {
+            $id = (int)($_POST['id'] ?? 0);
+            $controller->xoaGoiTap($id);
+            header("Location: " . url('boundary/GoiTapUI.php'));
+            exit;
+        } catch (Exception $e) {
+            setFlash($e->getMessage(), 'danger');
         }
     }
 }
@@ -63,17 +68,16 @@ renderNavHeader("Quản Lý Gói Tập");
             <p class="text-xs text-slate-500 font-medium">Quản lý các gói tập gym, thời hạn, bảng giá và số lượt hội viên đăng ký</p>
         </div>
 
-        <?php if ($isManager): ?>
-            <button type="button" onclick="toggleModal('modal-them-goi')" class="py-2 px-4 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-xl transition shadow-md shadow-sky-600/20 flex items-center gap-2 shrink-0">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Thêm Gói Mới</span>
-            </button>
-        <?php endif; ?>
+        <button type="button" onclick="toggleModal('modal-them-goi')" class="py-2 px-4 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-xl transition shadow-md shadow-sky-600/20 flex items-center gap-2 shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Thêm Gói Mới</span>
+        </button>
     </div>
 
     <!-- Cards Grid (Light Theme) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <?php foreach ($dsGoiTap as $gt): ?>
+            <?php $hasReg = ((int)($gt['so_luot_dang_ky'] ?? 0) > 0); ?>
             <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 hover:shadow-md transition">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
@@ -104,17 +108,30 @@ renderNavHeader("Quản Lý Gói Tập");
                     </div>
                 </div>
 
-                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                    <a href="<?= url('boundary/GiaHanGoiTapUI.php') ?>" class="text-xs text-sky-600 font-bold hover:underline flex items-center gap-1">
-                        <span>Đăng ký cho hội viên</span>
-                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                    </a>
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <button type="button"
+                            onclick='openEditPackageModal(<?= json_encode([
+                                "id" => (int)$gt["id"],
+                                "ma_goi" => $gt["ma_goi"],
+                                "ten_goi" => $gt["ten_goi"],
+                                "thoi_han" => (int)$gt["thoi_han"],
+                                "gia_tien" => (float)$gt["gia_tien"],
+                                "mo_ta" => $gt["mo_ta"] ?? "",
+                                "trang_thai" => $gt["trang_thai"]
+                            ], JSON_UNESCAPED_UNICODE) ?>)'
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition font-bold text-[11px]">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Cập nhật</span>
+                    </button>
 
-                    <?php if ($isManager && $gt['trang_thai'] === 'HOAT_DONG'): ?>
-                        <form action="GoiTapUI.php" method="POST" onsubmit="return confirm('Bạn có chắc muốn ngừng kinh doanh gói tập này?')">
+                    <?php if (!$hasReg || $gt['trang_thai'] === 'HOAT_DONG'): ?>
+                        <form action="GoiTapUI.php" method="POST" onsubmit="return confirm('<?= $hasReg ? "Gói tập đã có hội viên đăng ký. Chuyển sang ngừng hoạt động?" : "Bạn có chắc muốn xóa vĩnh viễn gói tập này?" ?>')">
                             <input type="hidden" name="action" value="xoa">
                             <input type="hidden" name="id" value="<?= $gt['id'] ?>">
-                            <button type="submit" class="text-[11px] text-rose-600 hover:text-rose-700 font-semibold">Ngừng hoạt động</button>
+                            <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition font-bold text-[11px]">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span><?= $hasReg ? 'Ngừng hoạt động' : 'Xóa gói' ?></span>
+                            </button>
                         </form>
                     <?php endif; ?>
                 </div>
@@ -125,7 +142,6 @@ renderNavHeader("Quản Lý Gói Tập");
 </div>
 
 <!-- Modal Thêm Gói Tập (Light Theme) -->
-<?php if ($isManager): ?>
 <div id="modal-them-goi" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-4">
         
@@ -171,6 +187,74 @@ renderNavHeader("Quản Lý Gói Tập");
 
     </div>
 </div>
-<?php endif; ?>
+
+<!-- Modal Cập Nhật Gói Tập (Light Theme) -->
+<div id="modal-sua-goi" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-4">
+        
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                <i data-lucide="pencil" class="w-4 h-4 text-sky-600"></i>
+                <span>Cập Nhật Gói Tập (<span id="edit-pkg-code" class="font-mono text-sky-600"></span>)</span>
+            </h3>
+            <button type="button" onclick="toggleModal('modal-sua-goi')" class="text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form action="GoiTapUI.php" method="POST" class="space-y-3.5 text-xs">
+            <input type="hidden" name="action" value="cap_nhat">
+            <input type="hidden" name="id" id="edit-pkg-id">
+
+            <div>
+                <label class="block text-slate-700 font-bold mb-1">Tên gói tập *</label>
+                <input type="text" name="ten_goi" id="edit-pkg-name" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1">Thời hạn (Tháng) *</label>
+                    <input type="number" name="thoi_han" id="edit-pkg-duration" min="1" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+                </div>
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1">Giá tiền (VNĐ) *</label>
+                    <input type="number" name="gia_tien" id="edit-pkg-price" min="0" step="50000" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-slate-700 font-bold mb-1">Trạng thái kinh doanh</label>
+                <select name="trang_thai" id="edit-pkg-status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+                    <option value="HOAT_DONG">Đang hoạt động</option>
+                    <option value="NGUNG_HOAT_DONG">Ngừng hoạt động</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-slate-700 font-bold mb-1">Mô tả quyền lợi</label>
+                <textarea name="mo_ta" id="edit-pkg-desc" rows="3" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition"></textarea>
+            </div>
+
+            <div class="pt-4 flex justify-end gap-2 border-t border-slate-100">
+                <button type="button" onclick="toggleModal('modal-sua-goi')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">Hủy</button>
+                <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl shadow-md shadow-sky-600/20 transition">Lưu Thay Đổi</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+function openEditPackageModal(pkg) {
+    document.getElementById('edit-pkg-id').value = pkg.id;
+    document.getElementById('edit-pkg-code').textContent = pkg.ma_goi;
+    document.getElementById('edit-pkg-name').value = pkg.ten_goi;
+    document.getElementById('edit-pkg-duration').value = pkg.thoi_han;
+    document.getElementById('edit-pkg-price').value = pkg.gia_tien;
+    document.getElementById('edit-pkg-desc').value = pkg.mo_ta || '';
+    document.getElementById('edit-pkg-status').value = pkg.trang_thai || 'HOAT_DONG';
+    toggleModal('modal-sua-goi');
+}
+</script>
 
 <?php renderNavFooter(); ?>

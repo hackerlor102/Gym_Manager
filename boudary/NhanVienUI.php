@@ -31,6 +31,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Exception $e) {
             setFlash($e->getMessage(), 'danger');
         }
+    } elseif ($action === 'cap_nhat') {
+        try {
+            $id = (int)($_POST['id'] ?? 0);
+            $nvTarget = $controller->layChiTiet($id);
+            if ($nvTarget && (strtolower($nvTarget['ten_dang_nhap'] ?? '') === 'admin' || (int)($nvTarget['tai_khoan_id'] ?? 0) === 1)) {
+                throw new Exception("Tài khoản Quản trị viên hệ thống (admin) là mặc định cố định, không thể chỉnh sửa!");
+            }
+            $controller->capNhatNhanVien($id, $_POST);
+            header("Location: " . url('boundary/NhanVienUI.php'));
+            exit;
+        } catch (Exception $e) {
+            setFlash($e->getMessage(), 'danger');
+        }
     } elseif ($action === 'doi_trang_thai') {
         try {
             $id = (int)($_POST['id'] ?? 0);
@@ -168,6 +181,24 @@ renderNavHeader("Quản Lý Nhân Viên");
                                     <?php else: ?>
                                         <div class="inline-flex items-center gap-1.5">
                                             
+                                            <!-- Nút Sửa thông tin nhân viên -->
+                                            <button type="button"
+                                                    onclick='openEditStaffModal(<?= json_encode([
+                                                        "id" => (int)$nv["id"],
+                                                        "ma_nv" => $nv["ma_nv"],
+                                                        "ho_ten" => $nv["ho_ten"],
+                                                        "so_dien_thoai" => $nv["so_dien_thoai"],
+                                                        "email" => $nv["email"] ?? "",
+                                                        "gioi_tinh" => $nv["gioi_tinh"] ?? "Nam",
+                                                        "ngay_sinh" => $nv["ngay_sinh"] ?? "",
+                                                        "dia_chi" => $nv["dia_chi"] ?? "",
+                                                        "chuc_vu" => $nv["chuc_vu"] ?? "Nhân viên lễ tân"
+                                                    ], JSON_UNESCAPED_UNICODE) ?>)'
+                                                    title="Cập nhật thông tin nhân viên"
+                                                    class="p-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 transition shadow-2xs">
+                                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                            </button>
+
                                             <!-- Nút Cấp / Thu Hồi Quyền Quản Lý -->
                                             <form action="NhanVienUI.php" method="POST" class="inline" onsubmit="return confirm('<?= $isManager ? 'Thu hồi quyền Quản lý và chuyển thành Nhân viên?' : 'Cấp quyền Quản lý cho tài khoản này?' ?>')">
                                                 <input type="hidden" name="action" value="doi_vai_tro">
@@ -284,8 +315,8 @@ renderNavHeader("Quản Lý Nhân Viên");
                     <div class="col-span-2">
                         <label class="block text-slate-700 font-bold mb-1">Cấp quyền ban đầu</label>
                         <select name="vai_tro" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition font-medium">
-                            <option value="NHAN_VIEN">Nhân Viên (Check-in, Hội viên, Hóa đơn)</option>
-                            <option value="QUAN_LY">Quản Lý (Có thêm quyền Nhân viên, Gói tập, Thống kê doanh thu)</option>
+                            <option value="NHAN_VIEN">Nhân Viên (Hội viên, Đăng ký/Gia hạn, Check-in, Hóa đơn & Thanh toán)</option>
+                            <option value="QUAN_LY">Quản Lý (Gói tập, Nhân viên, Tra cứu hội viên, Thống kê doanh thu)</option>
                         </select>
                     </div>
                 </div>
@@ -299,5 +330,88 @@ renderNavHeader("Quản Lý Nhân Viên");
 
     </div>
 </div>
+
+<!-- Modal Sửa Thông Tin Nhân Viên (Light Theme) -->
+<div id="modal-sua-nv" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-4">
+        
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                <i data-lucide="pencil" class="w-4 h-4 text-sky-600"></i>
+                <span>Cập Nhật Nhân Viên (<span id="edit-nv-code" class="font-mono text-sky-600"></span>)</span>
+            </h3>
+            <button type="button" onclick="toggleModal('modal-sua-nv')" class="text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form action="NhanVienUI.php" method="POST" class="space-y-3.5 text-xs">
+            <input type="hidden" name="action" value="cap_nhat">
+            <input type="hidden" name="id" id="edit-nv-id">
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="col-span-2">
+                    <label class="block text-slate-700 font-bold mb-1">Họ và tên nhân viên *</label>
+                    <input type="text" name="ho_ten" id="edit-nv-name" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1">Số điện thoại *</label>
+                    <input type="text" name="so_dien_thoai" id="edit-nv-phone" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1">Email</label>
+                    <input type="email" name="email" id="edit-nv-email" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1">Giới tính</label>
+                    <select name="gioi_tinh" id="edit-nv-gender" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                        <option value="Khác">Khác</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1">Ngày sinh</label>
+                    <input type="date" name="ngay_sinh" id="edit-nv-dob" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-slate-700 font-bold mb-1">Chức vụ</label>
+                    <input type="text" name="chuc_vu" id="edit-nv-role" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-slate-700 font-bold mb-1">Địa chỉ</label>
+                    <input type="text" name="dia_chi" id="edit-nv-address" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 transition">
+                </div>
+            </div>
+
+            <div class="pt-4 flex justify-end gap-2 border-t border-slate-100">
+                <button type="button" onclick="toggleModal('modal-sua-nv')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">Hủy</button>
+                <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl shadow-md shadow-sky-600/20 transition">Lưu Thay Đổi</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+function openEditStaffModal(nv) {
+    document.getElementById('edit-nv-id').value = nv.id;
+    document.getElementById('edit-nv-code').textContent = nv.ma_nv;
+    document.getElementById('edit-nv-name').value = nv.ho_ten;
+    document.getElementById('edit-nv-phone').value = nv.so_dien_thoai;
+    document.getElementById('edit-nv-email').value = nv.email || '';
+    document.getElementById('edit-nv-gender').value = nv.gioi_tinh || 'Nam';
+    document.getElementById('edit-nv-dob').value = nv.ngay_sinh || '';
+    document.getElementById('edit-nv-role').value = nv.chuc_vu || '';
+    document.getElementById('edit-nv-address').value = nv.dia_chi || '';
+    toggleModal('modal-sua-nv');
+}
+</script>
 
 <?php renderNavFooter(); ?>

@@ -95,34 +95,32 @@ function renderNavHeader($pageTitle = 'Hệ Thống Quản Lý') {
                             <a href="<?= url('boundary/ThongKeUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'ThongKeUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
                                 <span class="flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-600"></i>Thống Kê</span>
                             </a>
-                            <a href="<?= url('boundary/NhanVienUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'NhanVienUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
-                                <span class="flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4 text-sky-600"></i>Nhân Viên</span>
-                            </a>
                             <a href="<?= url('boundary/GoiTapUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'GoiTapUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
                                 <span class="flex items-center gap-1.5"><i data-lucide="tag" class="w-4 h-4 text-sky-600"></i>Gói Tập</span>
                             </a>
+                            <a href="<?= url('boundary/NhanVienUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'NhanVienUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
+                                <span class="flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4 text-sky-600"></i>Nhân Viên</span>
+                            </a>
+                            <a href="<?= url('boundary/HoiVienUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'HoiVienUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
+                                <span class="flex items-center gap-1.5"><i data-lucide="user-check" class="w-4 h-4 text-sky-600"></i>Hội Viên</span>
+                            </a>
+                        <?php else: ?>
+                            <a href="<?= url('boundary/CheckInUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'CheckInUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
+                                <span class="flex items-center gap-1.5"><i data-lucide="scan" class="w-4 h-4 text-sky-600"></i>Check-In</span>
+                            </a>
+                            <a href="<?= url('boundary/HoiVienUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'HoiVienUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
+                                <span class="flex items-center gap-1.5"><i data-lucide="user-check" class="w-4 h-4 text-sky-600"></i>Hội Viên</span>
+                            </a>
+                            <a href="<?= url('boundary/GiaHanGoiTapUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'GiaHanGoiTapUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
+                                <span class="flex items-center gap-1.5"><i data-lucide="calendar-plus" class="w-4 h-4 text-sky-600"></i>Đăng Ký / Gia Hạn</span>
+                            </a>
+                            <a href="<?= url('boundary/HoaDonUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'HoaDonUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
+                                <span class="flex items-center gap-1.5"><i data-lucide="receipt" class="w-4 h-4 text-sky-600"></i>Hóa Đơn</span>
+                            </a>
+                            <a href="<?= url('boundary/ThanhToanUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'ThanhToanUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
+                                <span class="flex items-center gap-1.5"><i data-lucide="credit-card" class="w-4 h-4 text-sky-600"></i>Thanh Toán</span>
+                            </a>
                         <?php endif; ?>
-
-                        <!-- Chung cho cả Quản lý và Nhân viên -->
-                        <a href="<?= url('boundary/CheckInUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'CheckInUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
-                            <span class="flex items-center gap-1.5"><i data-lucide="scan" class="w-4 h-4 text-sky-600"></i>Check-In</span>
-                        </a>
-
-                        <a href="<?= url('boundary/HoiVienUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'HoiVienUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
-                            <span class="flex items-center gap-1.5"><i data-lucide="user-check" class="w-4 h-4 text-sky-600"></i>Hội Viên</span>
-                        </a>
-
-                        <a href="<?= url('boundary/GiaHanGoiTapUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'GiaHanGoiTapUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
-                            <span class="flex items-center gap-1.5"><i data-lucide="calendar-plus" class="w-4 h-4 text-sky-600"></i>Đăng Ký / Gia Hạn</span>
-                        </a>
-
-                        <a href="<?= url('boundary/HoaDonUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'HoaDonUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
-                            <span class="flex items-center gap-1.5"><i data-lucide="receipt" class="w-4 h-4 text-sky-600"></i>Hóa Đơn</span>
-                        </a>
-
-                        <a href="<?= url('boundary/ThanhToanUI.php') ?>" class="px-3 py-2 rounded-xl transition <?= $currentFile === 'ThanhToanUI.php' ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200 shadow-xs' : 'text-slate-600 hover:text-sky-600 hover:bg-slate-100' ?>">
-                            <span class="flex items-center gap-1.5"><i data-lucide="credit-card" class="w-4 h-4 text-sky-600"></i>Thanh Toán</span>
-                        </a>
 
                     </nav>
 
