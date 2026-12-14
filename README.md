@@ -1,17 +1,26 @@
 # Gym_Manager
 ## 1.Sơ đồ thư mục
 gym-management/
-
 ├── boundary/ lớp biên – giao diện (*.php)
+
 ├── controller/ lớp điều khiển (*.php)
+
 ├── model/ lớp dữ liệu / entity (*.php)
+
 ├── data/ Database.php, gym_db.sql
+
 ├── config/ config.php
+
 ├── utils/ Validator, Formatter,
+
 │ ExcelExporter
+
 └── public/
+
 ├── css/
+
 ├── js/
+
 └── images/
 
 Dự án được thiết kế chuẩn hóa theo **Biểu đồ gói (Package Diagram)** với kiến trúc phân tách trách nhiệm chặt chẽ:
